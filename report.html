@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEC Aterm WG2600HP2 に OpenWrt を入れた記録</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2330; --line:#30363d;
+    --ink:#e6edf3; --dim:#9aa7b4; --accent:#58a6ff; --green:#3fb950;
+    --amber:#d29922; --red:#f85149; --mono:'SFMono-Regular',ui-monospace,'Consolas','Menlo',monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,'Segoe UI','Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif;
+    line-height:1.75;font-size:16px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px 120px}
+  header{padding:60px 0 34px;border-bottom:1px solid var(--line)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin:0 0 14px}
+  h1{font-size:30px;line-height:1.3;margin:0 0 18px;font-weight:700}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:20px}
+  .tag{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:5px 12px;color:var(--dim)}
+  .tag b{color:var(--ink);font-weight:600}
+  h2{font-size:22px;margin:56px 0 6px;padding-top:14px;font-weight:700}
+  h2 .n{font-family:var(--mono);color:var(--accent);font-size:15px;margin-right:10px}
+  h3{font-size:17px;margin:30px 0 4px;color:var(--ink)}
+  p{margin:12px 0}
+  .lead{color:var(--dim);font-size:15px;margin:2px 0 8px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);
+    border-radius:5px;padding:1px 6px;font-size:.88em;color:#ffdf9e}
+  pre{background:#010409;border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+    overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.6;color:#d7e2ee;margin:14px 0}
+  pre .c{color:#6e7a86}
+  pre .g{color:var(--green)}
+  figure{margin:22px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  figure img{width:100%;display:block;background:#000}
+  figcaption{font-size:13px;color:var(--dim);padding:10px 14px;border-top:1px solid var(--line);
+    font-family:var(--mono)}
+  figcaption b{color:var(--ink)}
+  .cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:620px){.cols2{grid-template-columns:1fr}}
+  .box{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:20px 0;background:var(--panel)}
+  .box.warn{border-color:#5a4412;background:#1f1803}
+  .box.ok{border-color:#143d22;background:#06140c}
+  .box.key{border-color:#1b3a5c;background:#071320}
+  .box h4{margin:0 0 8px;font-size:15px}
+  .box.warn h4{color:var(--amber)} .box.ok h4{color:var(--green)} .box.key h4{color:var(--accent)}
+  .box p:last-child{margin-bottom:0}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--dim);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  td code{font-size:.85em}
+  .ok-i{color:var(--green)} .bad-i{color:var(--red)}
+  ul,ol{padding-left:22px;margin:12px 0}
+  li{margin:6px 0}
+  .toc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin:30px 0}
+  .toc h4{margin:0 0 10px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .toc ol{margin:0;padding-left:20px;columns:2;column-gap:28px}
+  @media(max-width:620px){.toc ol{columns:1}}
+  .toc a{color:var(--ink);font-size:14px}
+  .phase{font-family:var(--mono);font-size:12px;color:var(--amber);border:1px solid #5a4412;
+    border-radius:6px;padding:2px 8px;background:#1f1803}
+  hr{border:none;border-top:1px solid var(--line);margin:40px 0}
+  footer{color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:24px;margin-top:50px}
+  .result-banner{display:flex;gap:14px;align-items:center;background:#06140c;border:1px solid #143d22;
+    border-radius:12px;padding:16px 20px;margin:24px 0}
+  .result-banner .dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none;box-shadow:0 0 10px var(--green)}
+  .result-banner b{color:var(--green)}
+  .steps-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 22px 18px;margin:20px 0}
+  .steps-box .s{color:var(--accent);font-weight:700;margin:18px 0 2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="kicker">実機作業レポート / Field Report</p>
+  <h1>NEC Aterm WG2600HP2 に OpenWrt を入れた記録</h1>
+  <p class="lead">手順書どおりなら小一時間のはずが、文字化け・出てこない failsafe・root になれない admin シェル・コマンドが封じられた U-Boot と、想定外が続いて半日仕事になった。同じ機種で詰まった人のために、ハマりどころを全部残しておく。</p>
+  <div class="meta">
+    <span class="tag"><b>機種</b> NEC Aterm WG2600HP2 (IPQ8064)</span>
+    <span class="tag"><b>導入</b> OpenWrt 25.12.6</span>
+    <span class="tag"><b>経路</b> シリアル + TFTP</span>
+    <span class="tag"><b>日付</b> 2026-12-10</span>
+    <span class="tag"><b>結果</b> <span class="ok-i">成功</span></span>
+  </div>
+</header>
+
+<div class="result-banner">
+  <span class="dot"></span>
+  <div><b>結果：成功。</b> フラッシュに焼いた OpenWrt 25.12.6 が、電源を入れるだけで自力起動して LuCI まで出た。</div>
+</div>
+
+<div class="toc">
+  <h4>目次</h4>
+  <ol>
+    <li><a href="#short">先に結論：通った手順</a></li>
+    <li><a href="#image">使うイメージの罠</a></li>
+    <li><a href="#p0">Phase 0: 変換アダプタ</a></li>
+    <li><a href="#p1">Phase 1: 文字化け</a></li>
+    <li><a href="#p2">Phase 2: failsafe不発</a></li>
+    <li><a href="#p3">Phase 3: 権限の壁</a></li>
+    <li><a href="#p4">Phase 4: U-Boot解除</a></li>
+    <li><a href="#p5">Phase 5: TFTP起動</a></li>
+    <li><a href="#p6">Phase 6: バックアップ</a></li>
+    <li><a href="#p7">Phase 7: bootcmd修正</a></li>
+    <li><a href="#p8">Phase 8: 書き込み</a></li>
+    <li><a href="#p9">Phase 9: 起動確認</a></li>
+    <li><a href="#lessons">公式に無い知見</a></li>
+    <li><a href="#todo">焼いた後の作業</a></li>
+  </ol>
+</div>
+
+<!-- SHORT -->
+<h2 id="short"><span class="n">00</span>先に結論：通った手順だけ</h2>
+<p>詰まった話は下に全部書く。でも結果だけ知りたい人のために、実際に通ったルートを先に並べておく。前提は「シリアルがつながっていて、純正ファームか U-Boot のどちらかに入れる状態」。</p>
+<div class="steps-box">
+  <p class="s">① U-Boot に入る</p>
+  <p>電源を入れた直後から <code>Esc</code> を連打。パスワードは <code>chiron</code>。</p>
+  <p class="s">② U-Boot から initramfs を一発 TFTP 起動</p>
+  <p>PC で TFTP サーバを立て、ダウンロードした <code>...-initramfs-uImage</code> を <code>wg2600hp-initramfs.bin</code> にリネームして置く。PC の LAN は <code>192.168.0.2</code>。</p>
+  <pre>env set serverip 192.168.0.2
+env set autostart yes
+tftpboot 0x44000000 wg2600hp-initramfs.bin</pre>
+  <p class="s">③ OpenWrt（RAM 上・root）が起動したらバックアップ</p>
+  <p>ここからの mtd 番号は OpenWrt initramfs のもの。<b>純正シェルとは番号も名前も違う</b>ので注意（Phase 6）。</p>
+  <pre>echo '/dev/mtd9 0x0 0x10000 0x10000' &gt; /etc/fw_env.config
+cat /proc/mtd            <span class="c"># mtd10=PRODUCTDATA, mtd11=ART, mtd14=firmware</span>
+dd if=/dev/mtd11 of=/tmp/mtd11_ART.bin
+dd if=/dev/mtd10 of=/tmp/mtd10_PRODUCTDATA.bin
+dd if=/dev/mtd14 of=/tmp/mtd14_firmware_stock.bin
+<span class="c"># → PC へ SCP で回収</span></pre>
+  <p class="s">④ bootcmd を nboot 版に（忘れると焼いても起動しない）</p>
+  <pre>fw_setenv bootcmd 'nboot 0x44000000 1 0x860000'
+fw_setenv autostart 'yes'
+fw_setenv machid 1260</pre>
+  <p class="s">⑤ sysupgrade イメージを送って書き込み</p>
+  <pre><span class="c"># PC側:</span> scp -O ...-nec_wg2600hp-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/
+sha256sum /tmp/...-sysupgrade.bin   <span class="c"># 公式の値と照合</span>
+mtd erase firmware
+sysupgrade -n /tmp/...-sysupgrade.bin</pre>
+</div>
+<p>以上。あとは自動で再起動して OpenWrt が立ち上がる。ここから下は、なぜこの手順になったのかの実録。</p>
+
+<!-- IMAGE -->
+<h2 id="image"><span class="n">01</span>使うイメージの話（と公式 Wiki の罠）</h2>
+<p>まず大前提。WG2600HP2 専用の OpenWrt イメージは無い。ハードがほぼ同じ（コードネーム「ROTARY」が共通）の<b>無印 WG2600HP 用</b>を使う。</p>
+<ul>
+  <li>初回起動用：<code>openwrt-25.12.6-ipq806x-generic-nec_wg2600hp-initramfs-uImage</code></li>
+  <li>書き込み用：<code>openwrt-25.12.6-ipq806x-generic-nec_wg2600hp-squashfs-sysupgrade.bin</code></li>
+</ul>
+<div class="box warn">
+  <h4>⚠ 公式 Wiki の HP2 ページは HP3 の情報</h4>
+  <p>OpenWrt 公式 Wiki の WG2600HP2 ページは、別機種の <b>HP3</b>（IPQ8062・QCA9984・筐体も別物）の情報とイメージ（<code>nec_wg2600hp3</code>）を載せている。真に受けて HP3 イメージを焼くと起動しない。別機種イメージの誤焼きは文鎮化に直結するので、必ず無印 <code>nec_wg2600hp</code> を使う。自分はこの無印イメージで 25.12.6 が起動して、MAC も LAN ポートも正常に動いている。</p>
+</div>
+
+<!-- P0 -->
+<h2 id="p0"><span class="n">02</span>Phase 0 — 変換アダプタで最初のつまずき</h2>
+<p>USB シリアル変換（CP2102）を挿したらドライバが無くて「コード28」。Silicon Labs 公式の CP210x Universal Windows Driver を入れたら認識した。ここはすぐ解決。</p>
+<figure>
+  <img src="assets/01-cp2102-code28.png" alt="CP2102 コード28">
+  <figcaption><b>図1</b> ドライバ未導入（コード28）。公式 VCP ドライバで解決。</figcaption>
+</figure>
+
+<!-- P1 -->
+<h2 id="p1"><span class="n">03</span>Phase 1 — 文字化けとの長い戦い</h2>
+<p>最初の壁は文字化け。原因が3つ重なっていて、1個ずつ潰した。</p>
+
+<h3>① ボーレートが違う</h3>
+<p>Tera Term の初期値は 9600bps。これだと全面的に化ける。<code>設定 → シリアルポート</code>で 115200bps / 8N1 / フロー制御 none に変えると読めた。</p>
+<div class="cols2">
+  <figure><img src="assets/02-teraterm-garble.png" alt="9600で化ける"><figcaption><b>図2</b> 速度不一致での化け</figcaption></figure>
+  <figure><img src="assets/03-bootlog-garble.png" alt="115200で読める"><figcaption><b>図3</b> 115200で判読可（S25FL256S/32MiBを認識）</figcaption></figure>
+</div>
+
+<h3>② ピンを穴に挿してるだけ</h3>
+<p>基板の UART はスルーホール。オスピンを挿すだけだと、ちょっと振動しただけで接触が切れてまだ化ける。GND をしっかり固定するのが一番効いた。</p>
+<figure>
+  <img src="assets/04-board-pins.jpg" alt="基板UART">
+  <figcaption><b>図4</b> 基板 WRGAC38。UART スルーホールにピンを差した状態。</figcaption>
+</figure>
+
+<h3>③ そもそも入力が届いていなかった</h3>
+<p>表示は出るのに、こっちのキー入力がルーターに届かない。犯人は変換アダプタ側だった。この手の安いアダプタには TTL/RS-485 切替スイッチと2連 DIP スイッチが付いていて、設定が合わないと送信ラインが死ぬ。ルーターから外して TX-RX を直結し、キーが画面に返るか見る（ループバックテスト）と、「DIP 両ON」のときだけ送信できると分かった。</p>
+<div class="cols2">
+  <figure><img src="assets/08-adapter-full.jpg" alt="アダプタ全体"><figcaption><b>図5</b> CP2102＋スライド＋DIPスイッチ</figcaption></figure>
+  <figure><img src="assets/09-loopback-qqqq.png" alt="ループバック"><figcaption><b>図6</b> <code>q</code> 連打が画面に返る＝送信成立</figcaption></figure>
+</div>
+<p><code>q</code> を連打して画面に <code>q</code> が返ってきた瞬間は、地味だけど一番ほっとした。</p>
+
+<!-- P2 -->
+<h2 id="p2"><span class="n">04</span>Phase 2 — failsafe が出ない</h2>
+<p>手順書は「起動中に <code>Press the [f] key ...</code> が出たら <code>f</code> を押して failsafe に入る」前提。ところがこの個体は案内が出ず、純正ファームが最後まで起動してしまう。純正カーネルを見ると 2020-02-14 ビルド。このバージョンの NEC 純正には、手順書が当てにしている failsafe の入口が無かった、というのが実際のところ。<code>f</code> 連打では入れないので、別ルートを探すしかなかった。</p>
+<figure>
+  <img src="assets/06-please-press-enter.png" alt="Please press Enter">
+  <figcaption><b>図7</b> failsafe 案内が出ないまま <code>Please press Enter to activate this console.</code> に到達。</figcaption>
+</figure>
+
+<!-- P3 -->
+<h2 id="p3"><span class="n">05</span>Phase 3 — admin シェルの行き止まり</h2>
+<p>純正コンソールで <code>Enter</code> → Web と同じパスワードで、NEC 純正の admin シェル（BusyBox）に入れた。少し期待したが、ユーザーは uid=100 の admin。U-Boot の環境変数（<code>/dev/mtd9</code>）には書けない。<code>su</code> も <code>sudo</code> も無く、<code>fw_printenv</code> に setuid も無し。ここから root には上がれないので、admin シェルは見切った。</p>
+<div class="cols2">
+  <figure><img src="assets/11-admin-id-mtd.png" alt="admin id mtd"><figcaption><b>図8</b> uid=100。mtd9=APPSBLENV</figcaption></figure>
+  <figure><img src="assets/12-fwprintenv-lock.png" alt="lock error"><figcaption><b>図9</b> <code>Error opening lock file</code> / <code>su: not found</code></figcaption></figure>
+</div>
+
+<!-- P4 -->
+<h2 id="p4"><span class="n">06</span>Phase 4 — U-Boot のロックを剥がす</h2>
+<p>権限で詰まったので、OS が起動する前の U-Boot を狙う。電源投入直後に <code>Esc</code> を連打、パスワード <code>chiron</code> で <code>boot&gt;</code> まで入れた。ところが <code>setenv</code> を打つと <b>Unknown command</b>。NEC が無効化していて、<code>help</code> には名前だけ残っていた。</p>
+<figure>
+  <img src="assets/14-uboot-setenv-unknown.png" alt="setenv unknown">
+  <figcaption><b>図10</b> <code>welcome to boot console</code> → Password 後、<code>setenv</code> が <code>Unknown command</code>。</figcaption>
+</figure>
+<p><code>help</code> を眺めると、<code>setenv</code>/<code>printenv</code> は封印されているのに、傘にあたる <code>env</code> コマンドは生きていた。</p>
+<div class="box key">
+  <h4>★ 突破口：<code>setenv</code> の代わりに <code>env set</code></h4>
+  <p>試しに空だった <code>serverip</code> を <code>env set serverip</code> で入れたら、環境サイズが 255→278 バイトに増えた。ちゃんと書けている。</p>
+</div>
+<div class="cols2">
+  <figure><img src="assets/18-envprint-1.png" alt="env print"><figcaption><b>図11</b> <code>env print</code>（MAC はマスク済み）</figcaption></figure>
+  <figure><img src="assets/20-env-set-serverip.png" alt="env set"><figcaption><b>図12</b> <code>env set serverip</code> 成功（278 bytes）</figcaption></figure>
+</div>
+
+<!-- P5 -->
+<h2 id="p5"><span class="n">07</span>Phase 5 — 一発 TFTP 起動で OpenWrt へ</h2>
+<p>PC に TFTP サーバ（Tftpd64）を立て、有線 LAN を <code>192.168.0.2</code> に設定。ダウンロードした initramfs を <code>wg2600hp-initramfs.bin</code> にリネームして置き、U-Boot から直接起動した。</p>
+<pre><span class="c"># U-Boot (boot&gt;)</span>
+env set autostart yes
+tftpboot 0x44000000 wg2600hp-initramfs.bin</pre>
+<figure>
+  <img src="assets/21-tftpboot-ok.png" alt="tftpboot成功">
+  <figcaption><b>図13</b> 転送完了（7,850,002 bytes）→ <code>autostart=yes</code> で自動起動 → OpenWrt 6.12.112 カーネル。</figcaption>
+</figure>
+<div class="cols2">
+  <figure><img src="assets/22-lan-up.png" alt="lan up"><figcaption><b>図14</b> <code>lan4 Link is Up 1Gbps</code></figcaption></figure>
+  <figure><img src="assets/23-initramfs-root.png" alt="root"><figcaption><b>図15</b> <code>root@OpenWrt</code> — ついに root</figcaption></figure>
+</div>
+<p>7,850,002 バイトの転送が終わると、そのまま起動して <code>root@OpenWrt</code> が出た。これで admin の権限も U-Boot のロックも関係なくなる。ただし今は RAM 上で動いているだけで、本体はまだ純正のまま。ここが折り返し地点。</p>
+
+<!-- P6 -->
+<h2 id="p6"><span class="n">08</span>Phase 6 — バックアップ（mtd 番号に注意）</h2>
+<p>焼く前に、32MB フラッシュの大事な領域を <code>dd</code> で吸い出す。</p>
+<div class="box warn">
+  <h4>⚠ 純正シェルと OpenWrt で mtd 番号が違う</h4>
+  <p>同じ番号が別のパーティションを指す。純正シェルで <code>dd if=/dev/mtd14</code> をやると、24MB の firmware じゃなく 2MB の HLOS を吸ってしまう。<b>バックアップも書き込みも、全部 OpenWrt initramfs を起動してから</b>やること。PRODUCTDATA(mtd10)・ART(mtd11) は両方で同番号なのでそこは問題ない。</p>
+</div>
+<div class="cols2">
+  <figure><img src="assets/11-admin-id-mtd.png" alt="stock mtd"><figcaption><b>図16</b> 純正シェル：mtd14=HLOS(2MB)</figcaption></figure>
+  <figure><img src="assets/24-proc-mtd.png" alt="openwrt mtd"><figcaption><b>図17</b> OpenWrt initramfs：mtd14=firmware(23.6MB)</figcaption></figure>
+</div>
+<table>
+  <tr><th></th><th>mtd14</th><th>mtd15</th><th>mtd16</th><th>mtd17</th></tr>
+  <tr><td>純正シェル</td><td>HLOS (2MB)</td><td>rootfs</td><td>rootfs_data</td><td>—</td></tr>
+  <tr><td>OpenWrt initramfs</td><td><b>firmware (23.6MB)</b></td><td>kernel</td><td>rootfs</td><td>rootfs_data</td></tr>
+</table>
+<pre>echo '/dev/mtd9 0x0 0x10000 0x10000' &gt; /etc/fw_env.config
+cat /proc/mtd
+hexdump -C /dev/mtd9     <span class="c"># 全て ff なら U-Boot環境は未書き込み</span>
+dd if=/dev/mtd11 of=/tmp/mtd11_ART.bin
+dd if=/dev/mtd10 of=/tmp/mtd10_PRODUCTDATA.bin
+dd if=/dev/mtd14 of=/tmp/mtd14_firmware_stock.bin</pre>
+<figure>
+  <img src="assets/28-backup-dd.png" alt="バックアップ">
+  <figcaption><b>図18</b> ART=256KB / PRODUCTDATA=192KB / firmware=約23.6MB を取得。SSH 経由で PC に SCP 回収しサイズ確認。</figcaption>
+</figure>
+<p>ART（無線のキャリブレーション）と PRODUCTDATA（MAC など）は、この個体だけの値で、消すと二度と戻せない。作業 PC だけじゃなく別のドライブかクラウドにも早めに退避しておいたほうがいい。</p>
+
+<!-- P7 -->
+<h2 id="p7"><span class="n">09</span>Phase 7 — bootcmd を直す（ここが一番大事）</h2>
+<p>純正の <code>bootcmd=bootipq</code> は、カーネルを <b>2MiB 固定</b>でしか読まない。OpenWrt のカーネルは 2MiB を超えるので、このまま焼いても起動しない。OpenWrt の <code>fw_setenv</code>（mtd9 に直接書く）で <code>nboot</code> 版に変える。</p>
+<pre>fw_setenv bootcmd 'nboot 0x44000000 1 0x860000'
+fw_setenv autostart 'yes'
+fw_setenv bootdelay '2'
+fw_setenv machid 1260</pre>
+<figure>
+  <img src="assets/33-fwprintenv-new.png" alt="新bootcmd">
+  <figcaption><b>図19</b> <code>bootcmd=nboot...</code> / <code>autostart=yes</code> に更新。</figcaption>
+</figure>
+<p>補足が2つ。まず <code>machid</code>。Phase 6 のとおり mtd9 は空（全 ff）だった。空の状態で <code>fw_setenv</code> すると OpenWrt 側の汎用デフォルトをベースに書かれるので、元の NEC の値（<code>machid=1260</code> など）が落ちる。フラッシュ起動時に使う値なので手で補った。もう一つ、書いた後の <code>fw_printenv</code> に <code>ethaddr=02:00:11:22:33:44</code> という嘘 MAC が入るが、これは U-Boot 自身の TFTP 用で、OpenWrt が使う本物の MAC は PRODUCTDATA から読むので実害は無い。</p>
+
+<!-- P8 -->
+<h2 id="p8"><span class="n">10</span>Phase 8 — sysupgrade で書き込み</h2>
+<p>sysupgrade イメージを PC からルーターの <code>/tmp</code> に送り、SHA256 を照合してから焼く。</p>
+<pre><span class="c"># PC側（Windows）</span>
+scp -O openwrt-...-nec_wg2600hp-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/
+<span class="c"># ルーター側（SSH）</span>
+sha256sum /tmp/openwrt-...-sysupgrade.bin   <span class="g"># → d06e262c...d0302 と一致</span>
+mtd erase firmware
+sysupgrade -n /tmp/openwrt-...-sysupgrade.bin</pre>
+<div class="box warn">
+  <h4>⚠ SCP は PC 側で打つ</h4>
+  <p>どっち向きでも PC 側のプロンプトで打つ。ルーターの SSH の中で <code>scp -O</code> を打つと、Dropbear の scp が <code>-O</code> を知らなくて <code>unrecognized option</code> になる。自分はこれを一回やらかした。</p>
+</div>
+<div class="cols2">
+  <figure><img src="assets/37-sha256-match.png" alt="sha256"><figcaption><b>図20</b> SHA256 一致を確認</figcaption></figure>
+  <figure><img src="assets/38-sysupgrade-run.png" alt="sysupgrade"><figcaption><b>図21</b> <code>mtd erase</code> → <code>sysupgrade</code> → SSH 切断（正常）</figcaption></figure>
+</div>
+<p><code>sysupgrade</code> を叩くと全セッションが閉じて SSH が切れる。<code>Connection closed</code> はエラーじゃない。POWER ランプが点滅していれば書き込み中なので、終わるまで絶対に電源を切らないこと。</p>
+
+<!-- P9 -->
+<h2 id="p9"><span class="n">11</span>Phase 9 — 起動確認</h2>
+<p>書き込みが終わると自動で再起動する。U-Boot が <code>nboot</code> でフラッシュから OpenWrt を読み込み、初回セットアップ（jffs2 の初期化、overlayfs のマウント）を経て通常起動した。</p>
+<figure>
+  <img src="assets/41-overlayfs.png" alt="overlayfs">
+  <figcaption><b>図22</b> <code>overlayfs</code> のマウント＝本体に焼いた OpenWrt から起動している証拠。</figcaption>
+</figure>
+<figure>
+  <img src="assets/42-luci-success.png" alt="LuCI成功">
+  <figcaption><b>図23</b> LuCI 到達。OpenWrt 25.12.6 / NEC Aterm WG2600HP / ipq806x、Uptime が進む＝自力起動。完了。</figcaption>
+</figure>
+
+<!-- LESSONS -->
+<h2 id="lessons"><span class="n">12</span>公式 Wiki に載っていなかったこと</h2>
+<table>
+  <tr><th>症状</th><th>実機での対処</th></tr>
+  <tr><td>failsafe の案内が出ない（2020 以降の純正）</td><td><code>f</code> 連打では無理。U-Boot（<code>Esc</code>+<code>chiron</code>）に切り替える</td></tr>
+  <tr><td>admin シェルで root になれない（<code>su</code> 無し/setuid 無し）</td><td>深追いしない。OpenWrt を起動してから root を取る</td></tr>
+  <tr><td>U-Boot で <code>setenv</code> が Unknown</td><td><code>env set</code> / <code>env print</code> を使う</td></tr>
+  <tr><td><code>saveenv</code> が効くか不明</td><td>試していない。<code>env set</code> は効いたが、確実策として OpenWrt 起動後の <code>fw_setenv</code> で書いた</td></tr>
+  <tr><td>mtd9 が空で <code>fw_printenv</code> が Bad CRC</td><td>異常じゃない。初回書き込み前の正常な状態。<code>machid</code> 等は手で補う</td></tr>
+  <tr><td><code>bootipq</code> のままだと OpenWrt が起動しない（2MiB 固定読み）</td><td><code>bootcmd</code> を <code>nboot 0x44000000 1 0x860000</code> に変える</td></tr>
+  <tr><td>mtd 番号が環境で変わる</td><td>バックアップも書き込みも OpenWrt initramfs 上で。純正シェルの番号とは別物</td></tr>
+  <tr><td>SSH 内で <code>scp -O</code> が Unknown option</td><td>SCP は PC 側で打つ（ルーターの Dropbear scp は <code>-O</code> 非対応）</td></tr>
+</table>
+
+<!-- TODO -->
+<h2 id="todo"><span class="n">13</span>焼いた後にやること</h2>
+<ul>
+  <li>root パスワードを設定（LuCI の「No password set!」。SSH が素通しなので最優先）</li>
+  <li>バックアップを別の場所にもコピー（ART・PRODUCTDATA は代替不可）</li>
+  <li>タイムゾーンを <code>Asia/Tokyo</code> に（初期は UTC）</li>
+  <li>無線を有効化（国コードを <code>JP</code> にしてから各バンドを ON）</li>
+  <li>WAN を回線に合わせて設定（PPPoE / IPoE など）</li>
+  <li>日本語化：<code>apk update</code> → <code>luci-i18n-base-ja</code>（25.12 は <code>opkg</code> ではなく <code>apk</code>）</li>
+</ul>
+
+<footer>
+  <p>NEC Aterm WG2600HP2 OpenWrt 導入 実機レポート ・ 2026-12-10 ・ 作業時に撮った実機スクショ（個体識別につながる MAC とユーザー名はマスク済み）とログに基づく記録。</p>
+</footer>
+
+</div>
+</body>
+</html>
