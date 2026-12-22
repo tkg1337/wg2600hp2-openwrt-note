@@ -82,7 +82,7 @@
   <h1>NEC Aterm WG2600HP2 に OpenWrt を入れた記録</h1>
   <p class="lead">手順書どおりなら小一時間のはずが、文字化け・出てこない failsafe・root になれない admin シェル・コマンドが封じられた U-Boot と、想定外が続いて半日仕事になった。同じ機種で詰まった人のために、ハマりどころを全部残しておく。</p>
   <div class="meta">
-    <span class="tag"><b>機種</b> NEC Aterm WG2600HP2 (IPQ8064)</span>
+    <span class="tag"><b>機種</b> NEC Aterm WG2600HP2 (IPQ8065)</span>
     <span class="tag"><b>導入</b> OpenWrt 25.12.6</span>
     <span class="tag"><b>経路</b> シリアル + TFTP</span>
     <span class="tag"><b>日付</b> 2026-12-10</span>
@@ -156,6 +156,7 @@ sysupgrade -n /tmp/...-sysupgrade.bin</pre>
 <div class="box warn">
   <h4>⚠ 公式 Wiki の HP2 ページは HP3 の情報</h4>
   <p>OpenWrt 公式 Wiki の WG2600HP2 ページは、別機種の <b>HP3</b>（IPQ8062・QCA9984・筐体も別物）の情報とイメージ（<code>nec_wg2600hp3</code>）を載せている。真に受けて HP3 イメージを焼くと起動しない。別機種イメージの誤焼きは文鎮化に直結するので、必ず無印 <code>nec_wg2600hp</code> を使う。自分はこの無印イメージで 25.12.6 が起動して、MAC も LAN ポートも正常に動いている。</p>
+  <p>問題のページ → <a href="https://openwrt.org/toh/nec/aterm_wg2600hp2">OpenWrt Wiki: NEC Aterm WG2600HP2</a>。ダウンロードリンクも TFTP 手順のファイル名も <code>nec_wg2600hp3</code> を指しており、しかもその手順は <code>setenv</code> / <code>saveenv</code> を前提にしている（実機の HP2 では <code>setenv</code> が Unknown command。Phase 4 参照）。「HP3 の情報を、動かないコマンドで、HP2 のページに貼ってある」状態なので、手順ごと当てにしないほうがいい。</p>
 </div>
 
 <!-- P0 -->

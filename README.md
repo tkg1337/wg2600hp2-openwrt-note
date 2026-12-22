@@ -6,7 +6,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 機種 | NEC Aterm WG2600HP2（SoC: Qualcomm IPQ8064 / ARMv7 2コア） |
+| 機種 | NEC Aterm WG2600HP2（SoC: Qualcomm IPQ8065 / ARMv7 2コア） |
 | RAM / Flash | 512MB / 32MB SPI-NOR（Cypress S25FL256S） |
 | 入れたもの | OpenWrt 25.12.6（ipq806x/generic） |
 | 経路 | シリアルコンソール + TFTP |
@@ -74,6 +74,8 @@ sysupgrade -n /tmp/...-sysupgrade.bin
 - 書き込み用：`openwrt-25.12.6-ipq806x-generic-nec_wg2600hp-squashfs-sysupgrade.bin`
 
 ここで一つ罠がある。OpenWrt 公式 Wiki の WG2600HP2 ページは、別機種の **HP3**（IPQ8062・QCA9984・筐体も別物）の情報とイメージ（`nec_wg2600hp3`）を載せている。中身が HP3 用なので、真に受けて HP3 イメージを焼くと起動しない。別機種イメージの誤焼きは文鎮化に直結するから、ここは本当に気をつけてほしい。必ず無印 `nec_wg2600hp` を使う。実際、自分はこの無印イメージで 25.12.6 が起動して、MAC も LAN ポートも正常に動いている。
+
+問題のページはこれ → [OpenWrt Wiki: NEC Aterm WG2600HP2](https://openwrt.org/toh/nec/aterm_wg2600hp2)。ダウンロードリンク（Install / Upgrade URL）も、TFTP手順のコマンド例のファイル名も `nec_wg2600hp3` を指しているのが確認できる。しかもそのTFTP手順は `setenv` / `saveenv` を前提にしているが、実機のHP2のU-Bootでは `setenv` が Unknown command だった（後述の Phase 4）。要するに「HP3の情報を、動かないコマンドで、HP2のページに貼ってある」状態なので、手順ごと当てにしないほうがいい。
 
 ---
 
